@@ -26,8 +26,9 @@ input[type=file]{display:none}.actions{display:flex;gap:9px;flex-wrap:wrap;margi
 <main class="wrap">
 <section class="panel"><h2>📸 NID অথবা জন্মনিবন্ধনের ছবি দিন</h2>
 <div class="upload"><div style="font-size:32px">🪪</div><b>ছবি নির্বাচন করুন অথবা ক্যামেরা খুলুন</b><p class="sub">পুরো কার্ড/সনদ সোজা করে ভালো আলোতে ছবি তুলুন।</p>
-<div class="actions"><label class="btn secondary" for="gallery">🖼️ গ্যালারি</label><label class="btn" for="camera">📷 ক্যামেরা</label></div>
-<input id="gallery" type="file" accept="image/*"><input id="camera" type="file" accept="image/*" capture="environment"></div>
+<div class="actions"><button type="button" class="btn secondary" id="galleryBtn">🖼️ গ্যালারি</button><button type="button" class="btn" id="cameraBtn">📷 ক্যামেরা</button></div>
+<input id="gallery" type="file" accept="image/jpeg,image/png,image/webp,image/*">
+<input id="camera" type="file" accept="image/*" capture="environment"></div>
 <img id="preview" class="preview" alt="Document preview">
 <div class="actions"><button id="scan" class="btn" disabled>✨ স্ক্যান করুন</button><button id="clear" class="btn outline">ছবি সরান</button></div>
 <div id="busy"></div><div id="status" class="status"></div>
@@ -44,8 +45,27 @@ const order=["name_bn","name_en","father_bn","father_en","mother_bn","mother_en"
 const labels={name_bn:"Name (বাংলা)",name_en:"Name (English)",father_bn:"পিতার নাম (বাংলা)",father_en:"পিতার নাম (English)",mother_bn:"মাতার নাম (বাংলা)",mother_en:"মাতার নাম (English)",dob:"Date of Birth",id:"ID No."};
 function say(t,c=""){$("status").textContent=t;$("status").className="status "+c}
 function busy(t){$("busy").style.display=t?"block":"none";$("busy").textContent=t;$("scan").disabled=!!t||!file}
-function choose(f){if(!f)return;if(!f.type.startsWith("image/"))return say("ছবির ফাইল নির্বাচন করুন।","error");file=f;const u=URL.createObjectURL(f);$("preview").src=u;$("preview").style.display="block";$("scan").disabled=false;say("ছবি প্রস্তুত।","ok")}
-$("gallery").onchange=e=>choose(e.target.files[0]);$("camera").onchange=e=>choose(e.target.files[0]);
+function choose(f){
+ if(!f)return;
+ if(f.type && !f.type.startsWith("image/")){say("ছবির ফাইল নির্বাচন করুন (JPG, PNG বা WEBP)।","error");return}
+ if(f.size>15*1024*1024){say("ছবির আকার ১৫ MB-এর কম রাখুন।","error");return}
+ file=f;
+ $("scan").disabled=true;
+ say("ছবি লোড হচ্ছে…");
+ const reader=new FileReader();
+ reader.onload=()=>{
+   const img=$("preview");
+   img.onload=()=>{img.style.display="block";$("scan").disabled=false;say("ছবি দেখা যাচ্ছে। এখন স্ক্যান করুন।","ok")};
+   img.onerror=()=>{img.style.display="none";$("scan").disabled=true;say("ছবিটি ব্রাউজারে খোলা যাচ্ছে না। JPG বা PNG ছবি দিয়ে চেষ্টা করুন।","error")};
+   img.src=reader.result;
+ };
+ reader.onerror=()=>{file=null;$("scan").disabled=true;say("ফাইল পড়া যায়নি। আবার ছবি নির্বাচন করুন।","error")};
+ reader.readAsDataURL(f);
+}
+$("galleryBtn").addEventListener("click",()=>$("gallery").click());
+$("cameraBtn").addEventListener("click",()=>$("camera").click());
+$("gallery").addEventListener("change",e=>choose(e.target.files && e.target.files[0]));
+$("camera").addEventListener("change",e=>choose(e.target.files && e.target.files[0]));
 $("clear").onclick=()=>{file=null;$("preview").style.display="none";$("preview").removeAttribute("src");$("gallery").value="";$("camera").value="";$("scan").disabled=true;say("ছবি সরানো হয়েছে।")};
 async function worker(){
  if(!window.Tesseract)throw Error("OCR লাইব্রেরি লোড হয়নি। ইন্টারনেট পরীক্ষা করুন।");
