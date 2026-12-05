@@ -1,22 +1,27 @@
-NID SMART SCANNER — STARTER VERSION
+NID SMART SCANNER — API ছাড়া Local OCR সংস্করণ
 
 ফাইল:
-- index.html : সম্পূর্ণ মোবাইল-ফ্রেন্ডলি ওয়েব অ্যাপ
+- index.html : মোবাইল-ফ্রেন্ডলি ওয়েব অ্যাপ
+
+নতুন সুবিধা:
+- Gemini API Key লাগে না।
+- ছবি ব্রাউজারেই Tesseract.js দিয়ে OCR করা হয়।
+- বাংলা ও ইংরেজি ভাষা সমর্থনের চেষ্টা করে।
+- OCR পাওয়া প্রতিটি লাইন আলাদা কার্ডে দেখায়; প্রতিটি কার্ডে আলাদা Copy বাটন আছে।
+- সব লেখা একসঙ্গে কপি বা TXT ডাউনলোড করা যায়।
+- ছবি কোনো Gemini/API-তে পাঠানো হয় না।
 
 চালানোর নিয়ম:
-1. index.html Chrome/Firefox-এ খুলুন অথবা GitHub repository-তে upload করুন।
-2. https://aistudio.google.com/apikey থেকে নিজের Gemini API Key নিন।
-3. ওয়েবসাইটে Gemini API Key ঘরে বসিয়ে "সেশনে Key রাখুন" চাপুন।
-4. NID-এর ছবি গ্যালারি বা ক্যামেরা দিয়ে দিন।
-5. সম্মতি দিয়ে "NID স্ক্যান করুন" চাপুন।
-6. পাওয়া তথ্য অবশ্যই আসল NID-এর সঙ্গে মিলিয়ে নিন।
+1. index.html GitHub repository-তে upload/replace করুন।
+2. GitHub Pages-এর HTTPS লিংক Chrome-এ খুলুন।
+3. গ্যালারি বা ক্যামেরা থেকে NID-এর ছবি দিন।
+4. স্ক্যান করুন চাপুন।
+5. প্রতিটি লাইনের Copy বাটন ব্যবহার করুন।
 
-নিরাপত্তা:
-- এই starter version-এ ছবি বা ফলাফল কোনো নিজস্ব সার্ভারে সংরক্ষণ হয় না।
-- API Key শুধু বর্তমান browser sessionStorage-এ থাকে।
-- এটি client-side API call করে। নিজের API Key-সহ ওয়েবসাইট অন্যদের জন্য public করলে Key গোপন থাকবে না। Public multi-user deployment-এর আগে backend proxy, rate limit, authentication ও privacy policy যোগ করতে হবে।
-- Google Gemini-তে ছবি পাঠানো হয়; সংবেদনশীল তথ্য পাঠানোর আগে ব্যবহারকারীর সম্মতি নিন।
-- AI OCR ভুল করতে পারে; NID নম্বর, নাম, জন্মতারিখ যাচাই ছাড়া ব্যবহার করবেন না।
-
-নোট:
-এই starter-এ Gemini REST endpoint-এর model id gemini-3.8-flash ব্যবহার করা হয়েছে। Google AI Studio-তে আপনার key/project-এ মডেলটি উপলভ্য না থাকলে API error দেখাবে; তখন আপনার অ্যাকাউন্টে উপলভ্য vision-capable Gemini model ID বসাতে হবে।
+গুরুত্বপূর্ণ সীমাবদ্ধতা:
+- প্রথমবার Tesseract.js এবং বাংলা/ইংরেজি language data CDN থেকে নামবে; তাই প্রথম স্ক্যান ধীর হতে পারে।
+- এরপর ব্রাউজার ক্যাশ থাকলে দ্রুত হতে পারে। গতি ফোন, ছবি, নেটওয়ার্ক ও ব্রাউজারের ওপর নির্ভর করে।
+- এটি Google Lens-এর সমান গতি বা নির্ভুলতার নিশ্চয়তা দেয় না।
+- এটি raw OCR text লাইন দেখায়; নাম/NID নম্বর ইত্যাদি নির্ভুলভাবে আলাদা ফিল্ডে সাজানোর নিশ্চয়তা নেই।
+- OCR ভুল করতে পারে। NID-এর তথ্য যাচাই ছাড়া ব্যবহার করবেন না।
+- লাইব্রেরি ও ভাষার ফাইল লোড করতে প্রথমবার ইন্টারনেট প্রয়োজন।
